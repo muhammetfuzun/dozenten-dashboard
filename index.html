@@ -77,6 +77,41 @@ details summary{cursor:pointer;font-weight:700;padding:8px 0}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10}
 .toast.show{opacity:1}
 pre,.scroll{overflow-x:auto}
+.cal-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:12px}
+.cal-nav{display:flex;align-items:center;gap:4px}
+.cal-monat{min-width:9.5em;text-align:center;font:500 20px "Red Hat Display",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.cal-leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mute);margin-bottom:12px}
+.cal-leg span{display:inline-flex;align-items:center;gap:6px}
+.cal-dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none;box-sizing:border-box;background:var(--c)}
+.t-unterricht{--c:var(--acc)}.t-pruefung{--c:#d9a21b}.t-vorbereitung{--c:var(--acc)}.t-akquise{--c:#7b6bbf}.t-sonstiges{--c:var(--mute)}.t-faellig{--c:light-dark(#b3261e,#ff8f84)}
+.cal-dot.t-vorbereitung,.cal-dot.t-faellig{background:transparent;border:2px solid var(--c)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.cal-wt{padding:6px 8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);background:var(--bg);border-bottom:1px solid var(--line)}
+.cal-tag{min-width:0;min-height:104px;padding:5px 5px 6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px;cursor:pointer}
+.cal-tag:nth-child(7n){border-right:0}.cal-tag:nth-last-child(-n+7){border-bottom:0}
+.cal-tag.we,.cal-wt.we{background:color-mix(in srgb,var(--bg) 60%,var(--panel))}
+.cal-tag:hover{background:color-mix(in srgb,var(--acc) 7%,var(--panel))}
+.cal-tag.andere .cal-nr{opacity:.35}
+.cal-nr{align-self:flex-end;min-width:22px;height:22px;padding:0 4px;border-radius:11px;font-size:12px;line-height:22px;text-align:center;color:var(--mute);font-variant-numeric:tabular-nums}
+.cal-tag.heute .cal-nr{background:var(--ink);color:var(--panel);font-weight:700}
+.cal-es{display:flex;flex-direction:column;gap:3px;min-width:0}
+.cal-e{display:block;width:100%;min-width:0;padding:2px 6px;border:0;border-left:3px solid var(--c);border-radius:4px;font:inherit;font-size:12px;line-height:1.35;text-align:left;background:color-mix(in srgb,var(--c) 16%,var(--panel));color:var(--ink);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal-e.t-faellig{background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)}
+.cal-e.late{color:var(--c);font-weight:500}
+.cal-e.done,.done{text-decoration:line-through;opacity:.6}
+.cal-e:hover{text-decoration:underline}
+.cal-mehr{font-size:11px;color:var(--acc);padding:1px 6px}
+.cal-dots{display:none;gap:3px;flex-wrap:wrap;justify-content:center}
+.cal-liste{list-style:none;margin:0;padding:0}.cal-liste li+li{border-top:1px solid var(--line)}
+.cal-row{display:flex;align-items:center;gap:10px;width:100%;padding:9px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.cal-row:hover .cal-rt>span{text-decoration:underline}
+.cal-rd{flex:none;width:46px;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+.cal-rt{display:flex;flex-direction:column;min-width:0}
+.cal-rt>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cal-rt small{font-size:12px;color:var(--mute)}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:0;width:min(580px,calc(100% - 24px));max-height:calc(100% - 24px)}
+dialog::backdrop{background:rgba(8,30,26,.6)}
+.dlg{padding:clamp(16px,3vw,24px)}
+@media(max-width:700px){.cal-es{display:none}.cal-dots{display:flex}.cal-tag{min-height:50px;align-items:center;gap:2px;padding:3px 2px}.cal-nr{align-self:center}.cal-wt{padding:5px 0;text-align:center;font-size:10px}.cal-monat{min-width:7.5em;font-size:18px}}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .tag.late{background:light-dark(#fde2e0,#4a1f1b);color:light-dark(#8a1c14,#ffb4aa)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
@@ -131,10 +166,12 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <div class="top"><div><h1>Dozenten-Cockpit</h1><p>NTG-Nachhilfe und Dozententätigkeit · Stunden, Rechnungen, Schüler, Akquise</p></div><div class="row"><span class="pill" id="status">Lädt…</span><button class="pill" id="logout" data-act="logout" hidden>Abmelden</button></div></div>
   <div class="head"><div class="kpis" id="kpis"></div><div><div class="bars" id="bars"></div><div class="barcap">Unterrichtsstunden pro Monat, letzte 6 Monate</div></div></div>
 </div></header>
-<nav id="nav"><a href="#stunden">Stunden</a><a href="#rechnungen">Rechnungen</a><a href="#versand">Versand</a><a href="#einnahmen">Einnahmen</a><a href="#schueler">Schüler</a><a href="#akquise">Akquise</a><a href="#einstellungen">Einstellungen</a></nav>
+<nav id="nav"><a href="#stunden">Stunden</a><a href="#kalender">Kalender</a><a href="#rechnungen">Rechnungen</a><a href="#versand">Versand</a><a href="#einnahmen">Einnahmen</a><a href="#schueler">Schüler</a><a href="#akquise">Akquise</a><a href="#einstellungen">Einstellungen</a></nav>
 <main><div class="wrap" id="view"></div></main>
 <div id="modal"></div>
 <div id="auth"></div>
+<dialog id="cal-day"></dialog>
+<dialog id="cal-form"></dialog>
 <div class="toast" id="toast"></div>
 <!-- Leere Startdaten. Eigene Daten über Einstellungen → Importieren laden. Änderungen werden im Browser (localStorage) gespeichert; Sicherung über Einstellungen → Daten kopieren. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -147,7 +184,7 @@ try{const l=JSON.parse(localStorage.getItem('dz-state')||'null');if(l&&l.v===1&&
 let MODAL=null,canStore=true;
 /* Download direkt im Browser (ersetzt die Artifact-Downloads-Funktion) */
 const DL={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}};
-const TABS=['stunden','rechnungen','versand','einnahmen','schueler','akquise','einstellungen'];
+const TABS=['stunden','kalender','rechnungen','versand','einnahmen','schueler','akquise','einstellungen'];
 const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const STAT=['Geplant','Beworben','Gespräch','Zusage','Aktiv','Absage'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -279,7 +316,7 @@ function vSettings(){
   <div class="row" style="margin-bottom:12px"><button class="btn" data-act="copy">Daten kopieren</button></div>
   <label>Daten einfügen<textarea id="imp" placeholder="Gesicherten Text hier einfügen"></textarea></label><div class="row" style="margin-top:10px"><button class="btn" data-act="import" data-confirm>Importieren</button></div></section>`;
 }
-function render(){renderHead();$('#view').innerHTML={stunden:vStunden,rechnungen:vRechnungen,versand:vVersand,einnahmen:vEinnahmen,schueler:vSchueler,akquise:vAkquise,einstellungen:vSettings}[tab()]();if(tab()==='versand')loadPdf().catch(()=>{});if(MODAL)renderModal()}
+function render(){renderHead();$('#view').innerHTML={stunden:vStunden,kalender:vKalender,rechnungen:vRechnungen,versand:vVersand,einnahmen:vEinnahmen,schueler:vSchueler,akquise:vAkquise,einstellungen:vSettings}[tab()]();if(tab()==='versand')loadPdf().catch(()=>{});if(MODAL)renderModal()}
 
 /* Einnahmen */
 let EF={year:'cur',client:'all',status:'all',basis:'rechnung'};
@@ -381,6 +418,63 @@ function vVersand(){
    <h3 style="margin:14px 0 10px">Zahlungserinnerung</h3><div class="grid"><label class="wide">Betreff<input name="remSubj" value="${esc(t.remSubj)}"></label><label class="wide">Text<textarea class="tplta" name="remBody">${esc(t.remBody)}</textarea></label></div>
    <div class="row"><button class="btn pri">Speichern</button><button type="button" class="btn" data-act="tplReset" data-confirm>Standard wiederherstellen</button></div></form>`;
 }
+
+/* Kalender */
+const CAL_T={unterricht:'Unterricht',pruefung:'Prüfung',vorbereitung:'Vorbereitung',akquise:'Akquise',sonstiges:'Sonstiges'};
+const CAL_L={...CAL_T,faellig:'Zahlung fällig'};
+const WT=['Mo','Di','Mi','Do','Fr','Sa','So'];
+let CAL={j:new Date().getFullYear(),m:new Date().getMonth()};
+const isoD=(j,m,t)=>j+'-'+pad(m+1)+'-'+pad(t);
+const addDays=(iso,n)=>{const x=new Date(iso+'T00:00:00');x.setDate(x.getDate()+n);return isoD(x.getFullYear(),x.getMonth(),x.getDate())};
+const monthEnd=iso=>{const[y,m]=iso.split('-').map(Number);return isoD(y,m-1,new Date(y,m,0).getDate())};
+const calTitle=c=>c.title||(c.student?CAL_T[c.type]+' · '+c.student:CAL_T[c.type]);
+function calItems(){
+  const out=(S.cal||[]).map(c=>({date:c.date,time:c.time||'',type:c.type,title:calTitle(c),sub:[c.student&&c.title?c.student:'',c.client?client(c.client).name:'',c.ue?num(c.ue)+' UStd.':''].filter(Boolean).join(' · '),done:!!c.done,id:c.id}));
+  S.students.forEach(s=>{if(s.exam)out.push({date:s.exam,time:'',type:'pruefung',title:'Prüfung: '+s.name,sub:s.kurs||'',auto:'pruefung',ref:s.id})});
+  S.invoices.filter(i=>!i.paid).forEach(i=>{const dd=dueDate(i);out.push({date:dd,time:'',type:'faellig',title:'Zahlung fällig: '+i.nr,sub:i.client.name+' · '+eur(i.total),auto:'faellig',ref:i.id,late:dd<today()})});
+  return out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.time||'').localeCompare(b.time||'')||a.title.localeCompare(b.title,'de'))}
+const calText=e=>de(e.date)+(e.time?' '+e.time:'')+': '+e.title+(e.sub?' ('+e.sub+')':'');
+function calCells(){const off=(new Date(CAL.j,CAL.m,1).getDay()+6)%7,days=new Date(CAL.j,CAL.m+1,0).getDate(),n=Math.ceil((off+days)/7)*7;
+  return Array.from({length:n},(_,k)=>{const d=new Date(CAL.j,CAL.m,1-off+k);return{iso:isoD(d.getFullYear(),d.getMonth(),d.getDate()),tag:d.getDate(),in:d.getMonth()===CAL.m,we:k%7>4}})}
+const calRef=e=>e.auto?`data-act="calAuto" data-kind="${e.auto}" data-ref="${esc(e.ref)}"`:`data-act="calEdit" data-id="${esc(e.id)}"`;
+const calRow=e=>`<button type="button" class="cal-row" ${calRef(e)} title="${esc(calText(e))}"><span class="cal-rd">${de(e.date).slice(0,6)}</span><i class="cal-dot t-${e.type}"></i><span class="cal-rt"><span class="${e.done?'done':''}">${esc(e.title)}</span><small>${esc(CAL_L[e.type]+(e.time?' · '+e.time+' Uhr':'')+(e.late?' · überfällig':'')+(e.sub?' · '+e.sub:''))}</small></span></button>`;
+function vKalender(){
+  const items=calItems(),h=today(),by={};items.forEach(e=>(by[e.date]=by[e.date]||[]).push(e));
+  const pill=e=>`<button type="button" class="cal-e t-${e.type}${e.done?' done':''}${e.late?' late':''}" ${calRef(e)} title="${esc(calText(e))}">${esc((e.time?e.time+' ':'')+e.title)}</button>`;
+  const cell=z=>{const ev=z.in?(by[z.iso]||[]):[];return `<div class="cal-tag${z.in?'':' andere'}${z.iso===h?' heute':''}${z.we?' we':''}" data-act="calDay" data-d="${z.iso}" tabindex="0" role="button" aria-label="${esc(de(z.iso)+(ev.length?', '+ev.length+' Termin'+(ev.length===1?'':'e'):''))}"><span class="cal-nr">${z.tag}</span>${ev.length?`<div class="cal-es">${ev.slice(0,3).map(pill).join('')}${ev.length>3?`<span class="cal-mehr">+${ev.length-3} weitere</span>`:''}</div><div class="cal-dots">${ev.slice(0,4).map(e=>`<i class="cal-dot t-${e.type}"></i>`).join('')}</div>`:''}</div>`};
+  const mp=CAL.j+'-'+pad(CAL.m+1),inMonth=items.filter(e=>e.date.startsWith(mp)),nowM=h.slice(0,7)===mp;
+  const upcoming=[...items.filter(e=>e.late),...items.filter(e=>e.date>=h&&!e.late)].slice(0,6);
+  return `<section class="card"><div class="cal-head"><h2 style="margin:0;flex:1 1 auto">Kalender</h2><div class="cal-nav"><button type="button" class="btn sm" data-act="calPrev" aria-label="Vorheriger Monat">‹</button><span class="cal-monat" aria-live="polite">${MON[CAL.m]} ${CAL.j}</span><button type="button" class="btn sm" data-act="calNext" aria-label="Nächster Monat">›</button><button type="button" class="btn sm" data-act="calToday" ${nowM?'disabled':''}>Heute</button></div><button type="button" class="btn pri sm" data-act="calAdd">Termin hinzufügen</button></div>
+   <div class="cal-leg">${Object.entries(CAL_L).map(([k,t])=>`<span><i class="cal-dot t-${k}"></i>${esc(t)}</span>`).join('')}</div>
+   <div class="cal">${WT.map((w,k)=>`<div class="cal-wt${k>4?' we':''}">${w}</div>`).join('')}${calCells().map(cell).join('')}</div></section>
+  <section class="card"><h2>Nächste Termine</h2>${upcoming.length?`<ul class="cal-liste">${upcoming.map(e=>`<li>${calRow(e)}</li>`).join('')}</ul>`:'<div class="empty">Keine anstehenden Termine. Trage oben deine Planung ein.</div>'}</section>
+  <section class="card"><h2>Termine im ${MON[CAL.m]} ${CAL.j}</h2>${inMonth.length?`<ul class="cal-liste">${inMonth.map(e=>`<li>${calRow(e)}</li>`).join('')}</ul>`:'<div class="empty">Keine Termine in diesem Monat.</div>'}</section>`;
+}
+const calMsg=t=>{const m=$('#cal-msg');if(m){m.textContent=t;m.hidden=false}};
+function calOpenDay(iso){const dlg=$('#cal-day'),ev=calItems().filter(e=>e.date===iso);
+  dlg.innerHTML=`<div class="dlg"><div class="spread"><h2 style="margin:0">${esc(new Date(iso+'T00:00:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</h2><button type="button" class="btn sm" data-act="dlgClose">Schließen</button></div>${ev.length?`<ul class="cal-liste">${ev.map(e=>`<li>${calRow(e)}</li>`).join('')}</ul>`:'<p class="muted">Für diesen Tag ist noch nichts eingetragen.</p>'}<div class="row" style="margin-top:14px"><button type="button" class="btn pri" data-act="calAdd" data-d="${iso}">Termin hinzufügen</button></div></div>`;dlg.showModal()}
+function calOpenForm(id,iso){
+  const c=id?(S.cal||[]).find(x=>x.id===id):null;if(id&&!c)return;
+  const v=c||{date:iso||today(),time:'',type:'unterricht',title:'',student:'',client:(S.last&&S.last.client)||(S.clients[0]&&S.clients[0].id)||'',ue:2,note:'',done:false};
+  const dlg=$('#cal-form'),opt=(val,t,cur)=>`<option value="${esc(val)}" ${val===cur?'selected':''}>${esc(t)}</option>`;
+  dlg.innerHTML=`<form id="f-cal" class="dlg"><div class="spread"><h2 style="margin:0">${c?'Termin bearbeiten':'Termin hinzufügen'}</h2><button type="button" class="btn sm" data-act="dlgClose">Schließen</button></div><p class="warn" id="cal-msg" hidden></p><input type="hidden" name="cid" value="${esc(c?c.id:'')}">
+   <div class="grid"><label>Datum<input type="date" name="date" value="${esc(v.date)}" required></label><label>Uhrzeit<input type="time" name="time" value="${esc(v.time)}"></label>
+    <label>Art<select name="type">${Object.entries(CAL_T).map(([k,t])=>opt(k,t,v.type)).join('')}</select></label>
+    <label>Auftraggeber<select name="client">${opt('','– keiner –',v.client)}${S.clients.map(x=>opt(x.id,x.name,v.client)).join('')}</select></label>
+    <label class="wide">Titel (optional)<input name="title" value="${esc(v.title)}" placeholder="z. B. NTG Einzelunterricht" maxlength="120"></label>
+    <label>Schüler/in<input name="student" list="dl-cal-st" autocomplete="off" value="${esc(v.student)}"></label>
+    <label>Unterrichtsstunden<input type="number" name="ue" step="0.25" min="0" inputmode="decimal" value="${esc(v.ue||'')}"></label>
+    <label class="wide">Notiz<textarea name="note" maxlength="500">${esc(v.note)}</textarea></label></div>
+   <datalist id="dl-cal-st">${S.students.map(s=>`<option value="${esc(s.name)}">`).join('')}</datalist>
+   <label style="flex-direction:row;align-items:center;gap:10px;margin-bottom:14px"><input type="checkbox" name="done" ${v.done?'checked':''}> Erledigt</label>
+   ${c?'':`<div class="grid"><label>Wiederholen<select name="repeat"><option value="none">Einmalig</option><option value="1w">Jede Woche</option><option value="2w">Alle 2 Wochen</option></select></label><label>Bis (einschließlich)<input type="date" name="until" value="${esc(monthEnd(v.date))}"></label></div>`}
+   <div class="row"><button class="btn pri">Speichern</button>${c?`<button type="button" class="btn" data-act="calDel" data-id="${esc(c.id)}" data-confirm>Löschen</button>`:''}${c&&c.type==='unterricht'&&!c.entry?'<button type="button" class="btn acc" data-act="calHours">In Stunden übernehmen</button>':''}</div>
+   ${c&&c.entry?'<p class="muted" style="margin:12px 0 0">Dieser Termin wurde schon in den Reiter „Stunden“ übernommen.</p>':''}</form>`;
+  dlg.showModal()}
+const calRec=d=>({date:d.date,time:d.time||'',type:CAL_T[d.type]?d.type:'sonstiges',title:String(d.title||'').trim(),student:String(d.student||'').trim(),client:d.client||'',ue:+d.ue||0,note:String(d.note||'').trim().replace(/\r\n/g,'\n'),done:!!d.done});
+function blockedInv(cid,date){const bm=S.entries.find(en=>en.inv&&en.client===cid&&en.date.slice(0,7)===date.slice(0,7));return bm?(S.invoices.find(x=>x.id===bm.inv)||{nr:''}):null}
+const lockMsg=(date,inv)=>'Für '+MON[+date.slice(5,7)-1]+' '+date.slice(0,4)+' gibt es schon die Rechnung '+inv.nr+'. Storniere sie zuerst unter Rechnungen, dann kannst du Stunden nachtragen.';
+function calKeepOpen(dlg){if(dlg&&dlg.open)dlg.close()}
 
 /* Rechnungen */
 function nextNr(){let n=S.me.nextNr||'1';const y=today().slice(0,4);if(/^\d{4}-/.test(n)&&n.slice(0,4)!==y)n=y+'-001';
@@ -515,6 +609,21 @@ const act={
   logout:async()=>{try{await SB.auth.signOut({scope:'local'})}catch(e){}
     try{Object.keys(localStorage).filter(k=>k.startsWith('sb-')||k==='dz-state').forEach(k=>localStorage.removeItem(k))}catch(e){}
     location.reload()},
+  calPrev:()=>{const x=new Date(CAL.j,CAL.m-1,1);CAL={j:x.getFullYear(),m:x.getMonth()};render()},
+  calNext:()=>{const x=new Date(CAL.j,CAL.m+1,1);CAL={j:x.getFullYear(),m:x.getMonth()};render()},
+  calToday:()=>{const d=new Date();CAL={j:d.getFullYear(),m:d.getMonth()};render()},
+  calDay:b=>calOpenDay(b.dataset.d),
+  calAdd:b=>{calKeepOpen($('#cal-day'));calOpenForm('',b.dataset.d||(today().slice(0,7)===CAL.j+'-'+pad(CAL.m+1)?today():isoD(CAL.j,CAL.m,1)))},
+  calEdit:b=>{calKeepOpen($('#cal-day'));calOpenForm(b.dataset.id)},
+  calAuto:b=>{calKeepOpen($('#cal-day'));if(b.dataset.kind==='pruefung')location.hash='schueler';else{MODAL=b.dataset.ref;renderModal()}},
+  calDel:b=>{S.cal=(S.cal||[]).filter(x=>x.id!==b.dataset.id);$('#cal-form').close();commit('Termin gelöscht')},
+  calHours:()=>{const d=Object.fromEntries(new FormData($('#f-cal'))),c=(S.cal||[]).find(x=>x.id===d.cid);if(!c)return;Object.assign(c,calRec(d));
+    if(!c.client||!c.ue)return calMsg('Für „In Stunden übernehmen“ brauchst du einen Auftraggeber und die Unterrichtsstunden.');
+    const bi=blockedInv(c.client,c.date);if(bi)return calMsg(lockMsg(c.date,bi));
+    const cl=client(c.client),prev=[...S.entries].reverse().find(en=>en.student===c.student),en={id:uid(),date:c.date,client:c.client,student:c.student,g:prev?prev.g:'m',leistung:(S.last&&S.last.leistung)||'Einzelunterricht NTG (IHK-Weiterbildung)',ue:c.ue,rate:+cl.rate||0,inv:null};
+    S.entries.push(en);if(c.student&&!S.students.some(s=>s.name===c.student))S.students.push({id:uid(),name:c.student,kurs:cl.name,exam:'',focus:'',next:''});
+    c.done=true;c.entry=en.id;$('#cal-form').close();commit('In Stunden übernommen: '+num(c.ue)+' UStd.')},
+  dlgClose:b=>b.closest('dialog').close(),
   sent:b=>{const i=S.invoices.find(x=>x.id===b.dataset.id);i.sent=i.sent?'':today();commit(i.sent?'Als versendet markiert':'Markierung entfernt')},
   share:async b=>{const i=S.invoices.find(x=>x.id===b.dataset.id),p=mailParts(i,'inv'),fn='Rechnung_'+i.nr+'.pdf';
     try{const blob=await makePdf(i),file=new File([blob],fn,{type:'application/pdf'});
@@ -538,13 +647,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   if(b.hasAttribute('data-confirm')&&!b.classList.contains('armed')){b.classList.add('armed');b.dataset.lbl=b.textContent;b.textContent='Sicher?';setTimeout(()=>{if(b.isConnected){b.classList.remove('armed');b.textContent=b.dataset.lbl}},3000);return}
   act[b.dataset.act]&&act[b.dataset.act](b)});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
-  if(f.id==='f-entry'){const bm=S.entries.find(en=>en.inv&&en.client===d.client&&en.date.slice(0,7)===d.date.slice(0,7)),bi=bm&&S.invoices.find(x=>x.id===bm.inv);
-    if(bm){toast('Für '+MON[+d.date.slice(5,7)-1]+' '+d.date.slice(0,4)+' gibt es schon die Rechnung '+(bi?bi.nr:'')+'. Storniere sie zuerst unter Rechnungen, dann kannst du Stunden nachtragen.',6000);return}
+  if(f.id==='f-entry'){const bi=blockedInv(d.client,d.date);if(bi){toast(lockMsg(d.date,bi),6000);return}
     S.entries.push({id:uid(),date:d.date,client:d.client,student:d.student.trim(),g:d.g,leistung:d.leistung.trim(),ue:+d.ue,rate:+d.rate,inv:null});
     if(d.student.trim()&&!S.students.some(s=>s.name===d.student.trim()))S.students.push({id:uid(),name:d.student.trim(),kurs:client(d.client).name,exam:'',focus:'',next:''});
     S.last={client:d.client,leistung:d.leistung.trim(),ue:+d.ue};commit('Eingetragen: '+num(d.ue)+' UStd.')}
   if(f.id==='f-student'){S.students.push({id:uid(),name:d.name.trim(),kurs:d.kurs.trim(),exam:d.exam,focus:d.focus.trim(),next:d.next});commit('Hinzugefügt')}
   if(f.id==='f-lead'){S.leads.push({id:uid(),org:d.org.trim(),contact:d.contact.trim(),status:d.status,date:d.date,next:d.next.trim()});commit('Hinzugefügt')}
+  if(f.id==='f-cal'){const rec=calRec(d);S.cal=S.cal||[];let cnt=1;
+    if(d.cid){const c=S.cal.find(x=>x.id===d.cid);if(c)Object.assign(c,rec)}
+    else{const dates=[rec.date];if(d.repeat&&d.repeat!=='none'&&d.until){const st=d.repeat==='2w'?14:7;for(let k=addDays(rec.date,st);k<=d.until&&dates.length<60;k=addDays(k,st))dates.push(k)}cnt=dates.length;dates.forEach(dt=>S.cal.push({id:uid(),...rec,date:dt}))}
+    $('#cal-form').close();CAL={j:+rec.date.slice(0,4),m:+rec.date.slice(5,7)-1};commit(cnt>1?cnt+' Termine angelegt':'Termin gespeichert')}
   if(f.id==='f-tpl'){const n=s=>String(s||'').replace(/\r\n/g,'\n');S.tpl={invSubj:n(d.invSubj),invBody:n(d.invBody),remSubj:n(d.remSubj),remBody:n(d.remBody)};commit('Vorlagen gespeichert')}
   if(f.id==='f-me')saveMe(true);
   if(f.id==='f-auth')doLogin(d)});
@@ -556,6 +668,8 @@ document.addEventListener('change',e=>{const x=e.target;
 let RT=null;window.addEventListener('resize',()=>{clearTimeout(RT);RT=setTimeout(()=>{if(tab()==='einnahmen'&&!MODAL)render()},250)});
 window.addEventListener('hashchange',()=>{try{localStorage.setItem('dz-tab',tab())}catch(e){}render();window.scrollTo(0,0)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MODAL)closeModal()});
+document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.classList&&t.classList.contains('cal-tag')){e.preventDefault();calOpenDay(t.dataset.d)}});
+for(const id of ['cal-day','cal-form']){const dl=$('#'+id);dl.addEventListener('click',e=>{if(e.target===dl)dl.close()})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&USER&&!CT)pull()});
 render();
 if(SB){status('Anmeldung prüfen…');SB.auth.onAuthStateChange((ev,sess)=>{USER=sess?sess.user:null;$('#logout').hidden=!USER;if(USER){hideAuth();setTimeout(pull,0);if(MODAL||tab()==='einstellungen')render()}else if(!LOCAL_ONLY)showAuth()})}
