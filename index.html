@@ -166,7 +166,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <div class="top"><div><h1>Dozenten-Cockpit</h1><p>NTG-Nachhilfe und Dozententätigkeit · Stunden, Rechnungen, Schüler, Akquise</p></div><div class="row"><span class="pill" id="status">Lädt…</span><button class="pill" id="logout" data-act="logout" hidden>Abmelden</button></div></div>
   <div class="head"><div class="kpis" id="kpis"></div><div><div class="bars" id="bars"></div><div class="barcap">Unterrichtsstunden pro Monat, letzte 6 Monate</div></div></div>
 </div></header>
-<nav id="nav"><a href="#stunden">Stunden</a><a href="#kalender">Kalender</a><a href="#rechnungen">Rechnungen</a><a href="#versand">Versand</a><a href="#einnahmen">Einnahmen</a><a href="#schueler">Schüler</a><a href="#akquise">Akquise</a><a href="#einstellungen">Einstellungen</a></nav>
+<nav id="nav"><a href="#kalender">Kalender</a><a href="#stunden">Stunden</a><a href="#rechnungen">Rechnungen</a><a href="#versand">Versand</a><a href="#einnahmen">Einnahmen</a><a href="#schueler">Schüler</a><a href="#akquise">Akquise</a><a href="#einstellungen">Einstellungen</a></nav>
 <main><div class="wrap" id="view"></div></main>
 <div id="modal"></div>
 <div id="auth"></div>
@@ -184,7 +184,7 @@ try{const l=JSON.parse(localStorage.getItem('dz-state')||'null');if(l&&l.v===1&&
 let MODAL=null,canStore=true;
 /* Download direkt im Browser (ersetzt die Artifact-Downloads-Funktion) */
 const DL={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}};
-const TABS=['stunden','kalender','rechnungen','versand','einnahmen','schueler','akquise','einstellungen'];
+const TABS=['kalender','stunden','rechnungen','versand','einnahmen','schueler','akquise','einstellungen'];
 const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const STAT=['Geplant','Beworben','Gespräch','Zusage','Aktiv','Absage'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
